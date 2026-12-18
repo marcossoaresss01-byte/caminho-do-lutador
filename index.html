@@ -138,6 +138,23 @@
   .reset{margin-top:24px;background:none;border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px}
   @media(max-width:700px){.app{flex-direction:column}nav{width:100%;display:flex;flex-wrap:wrap;gap:4px;border-right:none;border-bottom:2px solid var(--line)}
     nav h1,nav .sub{width:100%}nav button{width:auto;flex:1;text-align:center;font-size:13px;padding:8px}main{padding:16px}}
+  .gd{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+  .gd h3{color:var(--gold2);font-size:16px;margin-bottom:8px;font-weight:normal}
+  .gcode{font-family:Arial,sans-serif;font-size:24px;letter-spacing:2px;color:var(--gold2);margin:2px 0 10px}
+  .grow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .gin{flex:1;min-width:140px;background:#0e0c0a;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:9px 10px;font:inherit;font-size:15px}
+  .gb{background:var(--panel2);border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .gb.sec{border-color:var(--line);color:var(--muted)}
+  .grk{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .grk:first-of-type{border-top:0}
+  .grk.me{background:#d9a44112;border-radius:6px;padding:10px 8px}
+  .gpos{width:22px;text-align:center;color:var(--muted);font-family:Arial,sans-serif}
+  .gl{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:19px;font-weight:bold;background:#2d2216;flex-shrink:0}
+  .gnm{flex:1}.gnm b{font-weight:normal;font-size:16px}.gnm small{display:block;color:var(--muted);font-size:13px}
+  .gxp{text-align:right;color:var(--gold2);font-family:Arial,sans-serif;font-size:14px;white-space:nowrap}
+  .gx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:4px}
+  .gev{font-size:14px;padding:6px 0;border-top:1px solid var(--line);color:#cfc2ae}.gev:first-of-type{border-top:0}.gev b{color:var(--gold2);font-weight:normal}.gev small{color:var(--muted)}
+  .gtog{display:flex;gap:6px;margin-bottom:6px}.gtog button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}.gtog button.on{border-color:var(--gold);color:var(--gold2)}
   #syncBox{margin:0 0 14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);text-align:center}
   .gbtn{width:100%;background:var(--gold);color:#1a140f;border:0;border-radius:6px;padding:9px 8px;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
   .gbtn:disabled{opacity:.5}
@@ -183,8 +200,8 @@
  const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
  const base="https://www.gstatic.com/firebasejs/"+V+"/";
  load(base+"firebase-app-compat.js").then(()=>Promise.all([load(base+"firebase-auth-compat.js"),load(base+"firebase-firestore-compat.js")])).then(()=>{
-  firebase.initializeApp(CFG);auth=firebase.auth();col=firebase.firestore().collection("usuarios");
-  auth.onAuthStateChanged(u=>{user=u;if(u){ui("saving");check(true)}else ui("off")});
+  firebase.initializeApp(CFG);auth=firebase.auth();col=firebase.firestore().collection("usuarios");window.LUTFB={auth,fs:firebase.firestore()};
+  auth.onAuthStateChanged(u=>{user=u;if(u){ui("saving");check(true)}else ui("off");window.dispatchEvent(new CustomEvent("lut-auth",{detail:u}))});
  }).catch(()=>ui("noload"));
  document.addEventListener("visibilitychange",()=>{if(!user)return;if(document.hidden){if(meta.ts>meta.synced){clearTimeout(timer);push()}}else check(false)});
  window.addEventListener("online",()=>{if(user)check(false)});
@@ -209,6 +226,7 @@
     <button data-tab="anatomia">💪 Anatomia</button>
     <button data-tab="reacao">⚡ Reação</button>
     <button data-tab="biotipo">🧬 Biotipo</button>
+    <button data-tab="guilda">👥 Guilda</button>
     <button data-tab="codex">📖 Códice</button>
   </nav>
   <main>
@@ -1436,6 +1454,8 @@ function render(){
     h += renderReacao();
   } else if(tab==="biotipo"){
     h += renderBio();
+  } else if(tab==="guilda"){
+    h += window.Guild ? Guild.html() : "";
   } else if(tab==="codex"){
     h += `<h2>📖 Códice</h2><p class="desc">As regras do caminho, tiradas dos vídeos.</p>
     <div class="codex"><h3>⚡ A corrente do soco</h3><p>Pé → quadril → tronco → ombro → mão. O braço é só a ponta do chicote; o motor é o pé de trás girando contra o chão. Não deixe a mão sair antes do quadril.</p></div>
@@ -1482,6 +1502,7 @@ function render(){
     box.hidden=false});
   v.querySelectorAll(".rg").forEach(g=> g.onclick=()=>{v.querySelectorAll(".rg").forEach(x=>x.classList.toggle("sel",x.dataset.r===g.dataset.r));const c=document.getElementById("an-"+g.dataset.r);if(!c)return;const d=c.querySelector("details");d.open=true;c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1200)});
   if(tab==="reacao") rxSetup(v);
+  if(tab==="guilda" && window.Guild) Guild.mount(v);
   v.querySelectorAll("[data-gf]").forEach(b=> b.onclick=()=>{GF=b.dataset.gf;render()});
   v.querySelectorAll("[data-bio]").forEach(b=> b.onclick=()=>{MYBIO=b.dataset.bio;try{localStorage.setItem(BKEY,MYBIO)}catch(e){}render()});
   v.querySelectorAll("[data-lim]").forEach(b=> b.onclick=()=>{DAYLIM=+b.dataset.lim;try{localStorage.setItem(LIMKEY,DAYLIM)}catch(e){}render();toast("Limite: "+DAYLIM+" exercícios por dia")});
@@ -1537,6 +1558,134 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false});
  b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true};
  window.addEventListener("appinstalled",()=>{b.hidden=true;toast("⚔ App instalado!")});})();
+
+// ---------- Guilda: amigos, ranking e conquistas ----------
+window.Guild=(function(){
+ const esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const fb=()=>window.LUTFB, me=()=>fb()&&fb().auth.currentUser;
+ const P=()=>fb().fs.collection("perfis"), C=()=>fb().fs.collection("codigos");
+ const FV=()=>firebase.firestore.FieldValue;
+ let prof=null,timer=null,busy=false,mode="sem",view=null,data=null,invite=null;
+ try{invite=(new URLSearchParams(location.search).get("amigo")||"").toUpperCase()||null}catch(e){}
+ function stats(){
+  const now=new Date(),hoje=ymd(now),wk=weekKey(now),mk=now.getFullYear()+"-"+pad(now.getMonth()+1);
+  const seg=new Date(now);seg.setDate(now.getDate()-((now.getDay()+6)%7));const segY=ymd(seg);
+  let total=0;try{total=planFor(now.getDay(),now).tasks.length}catch(e){}
+  let feitos=0,xpSem=0;const dias=new Set(),bosses=[],sem=[],men=[];
+  for(const k in state){const v=+state[k]||0,pt=k.split(":");
+   if(pt[0]==="d"){dias.add(pt[1]);if(pt[1]>=segY)xpSem+=v;if(pt[1]===hoje&&+pt[2]<total)feitos++}
+   else if(pt[0]==="w"&&pt[1]===wk){xpSem+=v;sem.push(+pt[2])}
+   else if(pt[0]==="m"&&pt[1]===mk)men.push(+pt[2]);
+   else if(pt[0]==="b")bosses.push(+pt[1])}
+  let seq=0;const d=new Date(now);if(!dias.has(hoje))d.setDate(d.getDate()-1);
+  while(dias.has(ymd(d))){seq++;d.setDate(d.getDate()-1)}
+  const r=currentRank();
+  return {hoje,wk,mk,total,feitos,xpSem,seq,bosses,sem,men,xp:totalXP(),rank:r.l,rankNome:r.n,dia:(()=>{try{return planFor(now.getDay(),now).n}catch(e){return ""}})()};
+ }
+ const nm=t=>String(t||"").split(" —")[0];
+ async function ensure(){
+  const u=me();if(!u)return null;
+  if(!prof){const doc=await P().doc(u.uid).get();prof=doc.exists?doc.data():null}
+  if(!prof||!prof.codigo){
+   const nome=(prof&&prof.nome)||(u.displayName||"Lutador").split(" ").slice(0,2).join(" ");
+   const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let codigo=null;
+   for(let t=0;t<6&&!codigo;t++){const c="LUT-"+Array.from({length:5},()=>A[Math.floor(Math.random()*A.length)]).join("");
+    try{await C().doc(c).set({uid:u.uid,nome});codigo=c}catch(e){}}
+   if(!codigo)throw new Error("codigo");
+   prof=Object.assign({amigos:[],nomes:{},recusados:[],eventos:[]},prof||{},{nome,codigo});
+   await P().doc(u.uid).set(prof,{merge:true});
+  }
+  return prof;
+ }
+ async function publish(){
+  const u=me();if(!u||busy)return;busy=true;
+  try{await ensure();const s=stats(),m=prof.marc,ev=(prof.eventos||[]).slice(),ts=Date.now(),add=t=>ev.unshift({t,ts});
+   const RK=RANKS.map(r=>r.l);
+   if(m){
+    if(RK.indexOf(s.rank)>RK.indexOf(m.rank))add("subiu para o Rank "+s.rank+" — "+s.rankNome);
+    if(s.total&&s.feitos>=s.total&&m.dia!==s.hoje)add("completou o treino do dia ("+String(s.dia).replace(" — ",": ")+")");
+    s.bosses.filter(i=>!(m.bosses||[]).includes(i)).forEach(i=>BOSSES[i]&&add("derrotou o boss "+nm(BOSSES[i].t)));
+    s.sem.filter(i=>!(m.wk===s.wk&&(m.sem||[]).includes(i))).forEach(i=>WEEKLY[i]&&add("completou a missão semanal: "+nm(WEEKLY[i].t)));
+    s.men.filter(i=>!(m.mk===s.mk&&(m.men||[]).includes(i))).forEach(i=>MONTHLY[i]&&add("completou a missão mensal: "+nm(MONTHLY[i].t)));
+   }
+   const marc={rank:s.rank,dia:(s.total&&s.feitos>=s.total)?s.hoje:(m&&m.dia===s.hoje?s.hoje:(m?m.dia:"")),bosses:s.bosses,wk:s.wk,sem:s.sem,mk:s.mk,men:s.men};
+   const up={xp:s.xp,xpSem:s.xpSem,semana:s.wk,rank:s.rank,rankNome:s.rankNome,hojeData:s.hoje,hojeFeitos:s.feitos,hojeTotal:s.total,seq:s.seq,eventos:ev.slice(0,15),marc,atualizado:ts};
+   await P().doc(u.uid).set(up,{merge:true});Object.assign(prof,up);
+  }catch(e){}finally{busy=false}
+ }
+ function later(){clearTimeout(timer);timer=setTimeout(publish,2000)}
+ // salvar progresso => atualizar perfil da guilda
+ const _save=save;save=function(){_save();if(me())later()};
+ async function addCode(code){
+  code=String(code||"").toUpperCase().replace(/\s/g,"");if(!code)return;if(!code.startsWith("LUT-"))code="LUT-"+code.replace(/^LUT/,"");
+  await ensure();if(code===prof.codigo){toast("Esse é o seu próprio código 😄");return}
+  const d=await C().doc(code).get();if(!d.exists){toast("Código não encontrado");return}
+  const {uid,nome}=d.data();if((prof.amigos||[]).includes(uid)){toast(nome+" já está na sua guilda");return}
+  await follow(uid,nome);toast("⚔ "+nome+" adicionado!");
+ }
+ async function follow(uid,nome){
+  const u=me();const nomes=Object.assign({},prof.nomes||{},{[uid]:nome});
+  await P().doc(u.uid).set({amigos:FV().arrayUnion(uid),nomes,recusados:FV().arrayRemove(uid)},{merge:true});
+  prof.amigos=[...new Set([...(prof.amigos||[]),uid])];prof.nomes=nomes;prof.recusados=(prof.recusados||[]).filter(x=>x!==uid);
+ }
+ async function load(){
+  const u=me();await ensure();await publish();
+  const amigos=[],pend=[];
+  await Promise.all((prof.amigos||[]).map(uid=>P().doc(uid).get().then(d=>{if(d.exists)amigos.push(Object.assign({uid},d.data()));else pend.push({uid,nome:(prof.nomes||{})[uid]})}).catch(()=>pend.push({uid,nome:(prof.nomes||{})[uid]}))));
+  let pedidos=[];try{const q=await P().where("amigos","array-contains",u.uid).get();
+   q.forEach(d=>{if(!(prof.amigos||[]).includes(d.id)&&!(prof.recusados||[]).includes(d.id))pedidos.push(Object.assign({uid:d.id},d.data()))})}catch(e){}
+  data={amigos,pend,pedidos};
+ }
+ const ago=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?"agora":m<60?"há "+m+" min":m<1440?"há "+Math.round(m/60)+" h":"há "+Math.round(m/1440)+" d"};
+ function hojeTxt(p){const hoje=ymd(new Date());if(p.hojeData!==hoje||!p.hojeFeitos)return "💤 ainda não treinou hoje";
+  return p.hojeTotal&&p.hojeFeitos>=p.hojeTotal?"✅ completou o dia":"⏳ "+p.hojeFeitos+"/"+p.hojeTotal+" hoje"}
+ const xpOf=p=>mode==="sem"?(p.semana===weekKey(new Date())?p.xpSem||0:0):(p.xp||0);
+ function paint(){
+  const box=view&&view.querySelector("#guildBox");if(!box)return;
+  if(!fb()||!me()){box.innerHTML=`<div class="gd"><h3>Entre com Google para usar a Guilda</h3><p class="desc" style="margin:0">Use o botão <b>Entrar com Google</b> no menu. Depois você recebe um código para adicionar amigos.</p></div>`;return}
+  if(!data){box.innerHTML=`<div class="gd">⏳ Carregando a guilda…</div>`;return}
+  const eu=Object.assign({uid:me().uid,eu:true},prof),todos=[eu,...data.amigos].sort((a,b)=>xpOf(b)-xpOf(a));
+  let h=`<div class="gd"><h3>🏆 Ranking</h3><div class="gtog"><button data-gm="sem" class="${mode==="sem"?"on":""}">Esta semana</button><button data-gm="tot" class="${mode==="tot"?"on":""}">Total</button></div>`;
+  todos.forEach((p,i)=>{h+=`<div class="grk ${p.eu?"me":""}"><div class="gpos">${i+1}º</div><div class="gl">${esc(p.rank||"E")}</div><div class="gnm"><b>${esc(p.nome)}${p.eu?" (você)":""}</b><small>${hojeTxt(p)}${p.seq?" · 🔥 "+(p.seq===1?"1º dia de treino":p.seq+" dias seguidos"):""}</small></div><div class="gxp">${xpOf(p)} XP${p.eu?"":`<br><button class="gx" data-grm="${esc(p.uid)}">remover</button>`}</div></div>`});
+  if(!data.amigos.length)h+=`<p class="desc" style="margin:8px 0 0">Sua guilda ainda está vazia. Mande seu código ou o convite para um amigo.</p>`;
+  h+=`</div>`;
+  if(data.pedidos.length){h+=`<div class="gd"><h3>📨 Pedidos para entrar na sua guilda</h3>`;
+   data.pedidos.forEach(p=>{h+=`<div class="grk"><div class="gl">${esc(p.rank||"E")}</div><div class="gnm"><b>${esc(p.nome)}</b><small>te adicionou</small></div><button class="gb" data-gok="${esc(p.uid)}" data-gn="${esc(p.nome)}">Aceitar</button><button class="gb sec" data-gno="${esc(p.uid)}">Recusar</button></div>`});h+=`</div>`}
+  const ev=[];[eu,...data.amigos].forEach(p=>(p.eventos||[]).forEach(e=>ev.push({n:p.eu?"Você":p.nome,t:e.t,ts:e.ts})));ev.sort((a,b)=>b.ts-a.ts);
+  h+=`<div class="gd"><h3>📣 Conquistas da guilda</h3>${ev.length?ev.slice(0,20).map(e=>`<div class="gev"><b>${esc(e.n)}</b> ${esc(e.t)} <small>· ${ago(e.ts)}</small></div>`).join(""):`<p class="desc" style="margin:0">Quando alguém completar o dia, subir de rank, derrotar um boss ou fechar uma missão, aparece aqui.</p>`}</div>`;
+  h+=`<div class="gd"><h3>➕ Adicionar amigo</h3><div class="grow"><input class="gin" id="gAdd" placeholder="Código do amigo (ex.: LUT-4F7KQ)" autocomplete="off"><button class="gb" id="gAddB">Adicionar</button></div>`;
+  if(data.pend.length)h+=`<p class="desc" style="margin:10px 0 0">⏳ Esperando aceitar: ${data.pend.map(p=>esc(p.nome||"amigo")+` <button class="gx" data-grm="${esc(p.uid)}">cancelar</button>`).join(", ")}</p>`;
+  h+=`</div><div class="gd"><h3>🎫 Seu código</h3><div class="gcode">${esc(prof.codigo)}</div><div class="grow"><button class="gb" id="gShare">Enviar convite</button><button class="gb sec" id="gCopy">Copiar código</button></div>
+  <h3 style="margin-top:14px">Seu nome na guilda</h3><div class="grow"><input class="gin" id="gNome" maxlength="24" value="${esc(prof.nome)}"><button class="gb sec" id="gNomeB">Salvar</button></div>
+  <p class="desc" style="margin:10px 0 0">Seus amigos veem só o resumo: nome, rank, XP, sequência e conquistas. O resto do seu progresso continua só seu.</p></div>`;
+  box.innerHTML=h;
+  const on=(sel,f)=>box.querySelectorAll(sel).forEach(b=>b.onclick=()=>f(b));
+  const act=f=>async b=>{b.disabled=true;try{await f(b);await load()}catch(e){toast("Não deu certo, tente de novo")}paint()};
+  on("[data-gm]",b=>{mode=b.dataset.gm;paint()});
+  on("#gAddB",act(()=>addCode(box.querySelector("#gAdd").value)));
+  box.querySelector("#gAdd").onkeydown=e=>{if(e.key==="Enter")box.querySelector("#gAddB").click()};
+  on("[data-gok]",act(b=>follow(b.dataset.gok,b.dataset.gn).then(()=>toast("⚔ "+b.dataset.gn+" entrou na guilda!"))));
+  on("[data-gno]",act(b=>P().doc(me().uid).set({recusados:FV().arrayUnion(b.dataset.gno)},{merge:true}).then(()=>{prof.recusados=[...(prof.recusados||[]),b.dataset.gno]})));
+  on("[data-grm]",b=>{if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="certeza?";return}
+   act(()=>P().doc(me().uid).set({amigos:FV().arrayRemove(b.dataset.grm),recusados:FV().arrayUnion(b.dataset.grm)},{merge:true}).then(()=>{prof.amigos=(prof.amigos||[]).filter(x=>x!==b.dataset.grm);prof.recusados=[...(prof.recusados||[]),b.dataset.grm]}))(b)});
+  const link=location.origin+location.pathname+"?amigo="+encodeURIComponent(prof.codigo);
+  const txt="Entra na minha guilda no Caminho do Lutador! Meu código: "+prof.codigo;
+  on("#gCopy",()=>{(navigator.clipboard?navigator.clipboard.writeText(prof.codigo):Promise.reject()).then(()=>toast("Código copiado")).catch(()=>toast(prof.codigo))});
+  on("#gShare",()=>{if(navigator.share)navigator.share({title:"Caminho do Lutador",text:txt,url:link}).catch(()=>{});
+   else (navigator.clipboard?navigator.clipboard.writeText(txt+"\n"+link):Promise.reject()).then(()=>toast("Convite copiado, é só colar no WhatsApp")).catch(()=>toast(link))});
+  on("#gNomeB",act(async()=>{const n=box.querySelector("#gNome").value.trim().slice(0,24);if(!n)return;
+   await P().doc(me().uid).set({nome:n},{merge:true});await C().doc(prof.codigo).set({uid:me().uid,nome:n});prof.nome=n;toast("Nome salvo")}));
+ }
+ async function refresh(){if(!me())return paint();data=null;paint();try{await load()}catch(e){data={amigos:[],pend:[],pedidos:[]}}paint()}
+ async function onLogin(){if(!me())return;try{await ensure();await publish();
+   if(invite){const c=invite;invite=null;try{history.replaceState(null,"",location.pathname)}catch(e){}await addCode(c);
+    const b=document.querySelector('nav button[data-tab="guilda"]');if(b)b.click()}}catch(e){}
+  if(view&&tab==="guilda")refresh()}
+ window.addEventListener("lut-auth",e=>{prof=null;data=null;if(e.detail)onLogin();else paint()});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&me()){publish();if(tab==="guilda")refresh()}});
+ return {html:()=>`<h2>👥 Guilda</h2><p class="desc">Treine junto com os amigos: veja o rank, quem já treinou hoje e as conquistas de cada um.</p><div id="guildBox"></div>`,
+  mount(v){view=v;refresh()}, publish};
+})();
 </script>
 </body>
 </html>
