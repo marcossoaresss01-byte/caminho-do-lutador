@@ -206,7 +206,7 @@
     <button data-tab="ranks">🏅 Ranks</button>
     <button data-tab="exercicios">🏋️ Exercícios</button>
     <button data-tab="golpes">🥊 Golpes</button>
-    <button data-tab="anatomia">🫀 Anatomia</button>
+    <button data-tab="anatomia">💪 Anatomia</button>
     <button data-tab="reacao">⚡ Reação</button>
     <button data-tab="biotipo">🧬 Biotipo</button>
     <button data-tab="codex">📖 Códice</button>
@@ -1176,7 +1176,7 @@ function bodySVG(){
   <text x="100" y="396" text-anchor="middle">Frente</text><text x="300" y="396" text-anchor="middle">Costas</text></svg>`;
 }
 function renderAnatomia(){
- let s=`<h2>🫀 Anatomia</h2><p class="desc">O que cada parte do corpo faz, por que importa na luta e quais exercícios do site treinam ela. Toque numa parte do desenho para abrir os detalhes.</p><div class="bodywrap">${bodySVG()}</div>`;
+ let s=`<h2>💪 Anatomia</h2><p class="desc">O que cada parte do corpo faz, por que importa na luta e quais exercícios do site treinam ela. Toque numa parte do desenho para abrir os detalhes.</p><div class="bodywrap">${bodySVG()}</div>`;
  s+=ANAT.map(a=>{
   const ex=a.t.split(" · ").map(x=>x.trim());
   const exs=ex.map((x,i)=>EXEF[x]?`<button class="chip" data-fx="ex|${a.id}|${i}">${x}</button>`:`<span class="chip off">${x}</span>`).join("");
