@@ -12,7 +12,10 @@ base = os.path.join(raiz, ".sync", "base-artifact.html")
 app = os.path.join(raiz, "index.html")
 novo, versao = sys.argv[1], sys.argv[2]
 
-diff = subprocess.run(["diff", "-u", base, novo], capture_output=True, text=True).stdout
+def normal(caminho):  # o app usa 💪 no lugar de 🫀; compara as duas versões já com essa troca
+    t = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+    t.write(open(caminho, encoding="utf-8").read().replace("🫀", "💪")); t.close(); return t.name
+diff = subprocess.run(["diff", "-u", normal(base), normal(novo)], capture_output=True, text=True).stdout
 if not diff.strip():
     print("SEM_MUDANCAS"); sys.exit(0)
 with tempfile.NamedTemporaryFile("w", suffix=".patch", delete=False, encoding="utf-8") as f:

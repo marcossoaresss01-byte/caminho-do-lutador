@@ -62,7 +62,11 @@ async def main():
     await a.click('nav button[data-tab="bosses"]'); await a.click(".card .chk"); await a.wait_for_timeout(2800)
     await b.click('nav button[data-tab="diarias"]'); await b.click('nav button[data-tab="guilda"]'); await b.wait_for_timeout(1800)
     print("B after:",await gtext(b))
-    txt=await gtext(b)
+    await b.click('nav button[data-tab="cozinha"]') if await b.query_selector('nav button[data-tab="cozinha"]') else None
+    if await b.query_selector('[data-czp]'):
+        await b.click('[data-czp]'); await b.wait_for_timeout(300)
+        print("Cozinha:",(await b.inner_text(".czk")).replace("\n"," "))
+    txt=await gtext(b) if False else (await (await b.query_selector('nav button[data-tab="guilda"]')).click() or await b.wait_for_timeout(1500) or await gtext(b))
     ok=not ea and not eb and "completou o treino do dia" in txt and "Marcos Soares" in txt
     print("ERROS:",ea,eb)
     print("OK" if ok else "FALHOU")

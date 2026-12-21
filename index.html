@@ -131,6 +131,34 @@
   .rtimer .rbar i{display:block;height:100%;background:#6aa6d9;transition:width .25s linear}
   .rtimer .rbs{display:flex;gap:6px}
   .rtimer .rbs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 0;cursor:pointer;font-family:inherit}
+  .czbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+  .czbox h3,.czbox>summary{color:var(--gold2);font-size:16px;margin-bottom:8px;font-weight:normal}
+  details.czbox>summary{cursor:pointer;margin:0}
+  .czit{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .czit:first-of-type{border-top:0}
+  .czn{flex:1;min-width:140px}.czn b{font-weight:normal}.czn small{display:block;color:var(--muted);font-size:12px}
+  .czq{width:64px;background:#0e0c0a;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px;font:inherit;font-size:15px}
+  .czu{max-width:220px;background:#0e0c0a;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px;font:inherit;font-size:13px}
+  .cztot{margin-top:10px;padding-top:10px;border-top:1px solid var(--gold)}
+  .czk{font-size:30px;color:var(--gold2)}.czk small{font-size:15px;color:var(--muted)}
+  .czm{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0 8px}.czm b{color:var(--text);font-weight:normal}
+  .czbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#0e0c0a}.czbar i{display:block;height:100%}
+  .czleg{font-size:12px;margin-top:4px;font-family:Arial,sans-serif}.czleg small{color:var(--muted)}
+  .czan{margin-top:10px}.czan p{font-size:14px;line-height:1.45;margin:5px 0;color:#cfc2ae}
+  .czlist{margin-top:6px;max-height:520px;overflow:auto}
+  .czal{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+  .czalb{flex:1;text-align:left;background:none;border:0;color:var(--text);font:inherit;cursor:pointer;padding:2px 0}
+  .czalb small{display:block;color:var(--muted);font-size:12px}.czal.on .czalb b{color:var(--gold2)}
+  .czal .gb{padding:4px 14px;font-size:18px}
+  .czdet{font-size:13px;color:#cfc2ae;background:#2a231d;border-left:3px solid var(--gold);border-radius:6px;padding:8px 10px;margin:0 0 6px;line-height:1.5}
+  .czdet b{color:var(--gold2);font-weight:normal}
+  .czform{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .czform label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+  .grow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .gin{flex:1;min-width:140px;background:#0e0c0a;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:9px 10px;font:inherit;font-size:15px}
+  .gb{background:var(--panel2);border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .gb.sec{border-color:var(--line);color:var(--muted)}
+  .gx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:4px}
   .toast{position:fixed;bottom:22px;right:22px;background:var(--panel2);border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;font-size:15px}
   .toast.show{opacity:1}
   body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -222,6 +250,7 @@
     <button data-tab="bosses">💀 Bosses</button>
     <button data-tab="ranks">🏅 Ranks</button>
     <button data-tab="exercicios">🏋️ Exercícios</button>
+    <button data-tab="cozinha">🍌 Cozinha</button>
     <button data-tab="golpes">🥊 Golpes</button>
     <button data-tab="anatomia">💪 Anatomia</button>
     <button data-tab="reacao">⚡ Reação</button>
@@ -1450,6 +1479,8 @@ function render(){
     h += renderGolpes();
   } else if(tab==="anatomia"){
     h += renderAnatomia();
+  } else if(tab==="cozinha"){
+    h += czHTML();
   } else if(tab==="reacao"){
     h += renderReacao();
   } else if(tab==="biotipo"){
@@ -1504,12 +1535,237 @@ function render(){
   if(tab==="reacao") rxSetup(v);
   if(tab==="guilda" && window.Guild) Guild.mount(v);
   v.querySelectorAll("[data-gf]").forEach(b=> b.onclick=()=>{GF=b.dataset.gf;render()});
+  if(tab==="cozinha") czMount(v);
   v.querySelectorAll("[data-bio]").forEach(b=> b.onclick=()=>{MYBIO=b.dataset.bio;try{localStorage.setItem(BKEY,MYBIO)}catch(e){}render()});
   v.querySelectorAll("[data-lim]").forEach(b=> b.onclick=()=>{DAYLIM=+b.dataset.lim;try{localStorage.setItem(LIMKEY,DAYLIM)}catch(e){}render();toast("Limite: "+DAYLIM+" exercícios por dia")});
   v.querySelectorAll("[data-lv]").forEach(b=> b.onclick=()=>{LVMODE=b.dataset.lv;try{localStorage.setItem(LKEY,LVMODE)}catch(e){}render();toast("Nível: "+(LVMODE==="auto"?"automático pelo rank":LVN[+LVMODE]))});
   v.querySelectorAll(".rbtn").forEach(b=> b.onclick=()=>startRest(+b.dataset.rest, b.dataset.t));
   v.querySelectorAll(".chk").forEach(b=> b.onclick=()=>toggle(b.dataset.key, +b.dataset.xp, b.dataset.t));
   v.querySelectorAll("[data-day]").forEach(b=> b.onclick=()=>{ selDay=+b.dataset.day; render(); });
+}
+
+
+// ---------- Cozinha: alimentos, calorias e combinações ----------
+// Valores por 100 g (ou 100 ml): kcal, proteína, carboidrato, gordura, fibra.
+// Fonte principal: Tabela TACO (Unicamp). Itens marcados com * vêm de média de rótulos ou da tabela USDA.
+// Formato: [nome, categoria, kcal, P, C, G, fibra, "medida=gramas;...", marcas, dica]
+// marcas: a = açúcar/doce, u = industrializado, l = líquido (ml)
+const ALIM=[
+ ["Banana prata","Frutas",98,1.3,26,0.1,2,"1 média=80","","Carboidrato fácil de digerir e potássio: ótima 30 a 60 min antes do treino."],
+ ["Banana nanica","Frutas",92,1.4,23.8,0.1,1.9,"1 média=100","","Energia rápida e potássio. Madura é mais doce e digere mais rápido."],
+ ["Maçã fuji","Frutas",56,0.3,15.2,0,1.3,"1 média=130","","Fibra e saciedade com poucas calorias. Boa no lanche."],
+ ["Laranja pera","Frutas",37,1,8.9,0.1,0.8,"1 média=140","","Vitamina C. Inteira tem mais fibra que o suco."],
+ ["Mamão papaia","Frutas",40,0.5,10.4,0.1,1,"1/2 unidade=150","","Leve e ajuda o intestino."],
+ ["Manga","Frutas",72,0.4,19.4,0.2,1.6,"1 xícara em cubos=140","","Doce e rica em vitamina A."],
+ ["Abacaxi","Frutas",48,0.9,12.3,0.1,1,"1 fatia=75","","Refrescante, boa depois do treino no calor."],
+ ["Melancia","Frutas",33,0.9,8.1,0,0.1,"1 fatia=200","","Quase toda água: hidrata."],
+ ["Melão","Frutas",29,0.7,7.5,0,0.3,"1 fatia=115","","Leve e hidratante."],
+ ["Morango","Frutas",30,0.9,6.8,0.3,1.7,"1 unidade=12;1 xícara=150","","Poucas calorias e vitamina C."],
+ ["Uva","Frutas",53,0.7,13.6,0.2,0.9,"10 uvas=80","",""],
+ ["Pera","Frutas",53,0.6,14,0.1,3,"1 média=130","","Boa fonte de fibra."],
+ ["Goiaba","Frutas",54,1.1,13,0.4,6.2,"1 média=170","","Muita fibra e vitamina C."],
+ ["Kiwi","Frutas",51,1.3,11.5,0.6,2.7,"1 unidade=75","",""],
+ ["Abacate","Frutas",96,1.2,6,8.4,6.3,"1 colher de sopa=45","","Gordura boa, mas calórico. Na vitamina, 2 colheres já bastam."],
+ ["Açaí (polpa, sem açúcar)","Frutas",58,0.8,6.2,3.9,2.6,"1 pacote=100","",""],
+ ["Açaí com xarope (tigela)","Frutas",110,0.7,21.5,3.7,1.7,"1 tigela pequena=300","a","Na tigela, o xarope e os complementos é que somam calorias."],
+ ["Uva-passa","Frutas",299,3.1,79,0.5,3.7,"1 colher de sopa=15","","Energia concentrada: pouco já dá bastante."],
+ ["Aveia em flocos","Cereais e pães",394,13.9,66.6,8.5,9.1,"1 colher de sopa=10","","Carboidrato de digestão mais lenta e fibra: energia que dura."],
+ ["Granola","Cereais e pães",420,10,66,13,6,"1 colher de sopa=12;1/2 xícara=50","a*","Costuma ter açúcar e mel. Confira o rótulo."],
+ ["Arroz branco cozido","Cereais e pães",128,2.5,28.1,0.2,1.6,"1 colher de sopa cheia=25;1 escumadeira=90","","Base de energia das refeições. Com feijão, a proteína fica completa."],
+ ["Arroz integral cozido","Cereais e pães",124,2.6,25.8,1,2.7,"1 colher de sopa cheia=25;1 escumadeira=90","","Mais fibra que o branco."],
+ ["Macarrão cozido","Cereais e pães",124,3.9,25.4,0.6,1.4,"1 pegador=110;1 prato raso=220","*","Boa fonte de energia na véspera de treino pesado."],
+ ["Pão francês","Cereais e pães",300,8,58.6,3.1,2.3,"1 unidade=50","",""],
+ ["Pão de forma","Cereais e pães",253,12,44,2.7,2.5,"1 fatia=25","u",""],
+ ["Pão de forma integral","Cereais e pães",253,9.4,49.9,3.7,6.9,"1 fatia=25","u","Mais fibra que o branco."],
+ ["Goma de tapioca","Cereais e pães",240,0,59,0,0.4,"1 tapioca média=60","*","Quase só carboidrato. Recheie com ovo, frango ou queijo pra ganhar proteína."],
+ ["Cuscuz de milho cozido","Cereais e pães",113,2.2,25.3,0.7,2.1,"1 pedaço=100","",""],
+ ["Farinha de mandioca","Cereais e pães",361,1.6,87.9,0.3,6.4,"1 colher de sopa=16","","Calórica: cada colher soma."],
+ ["Batata inglesa cozida","Cereais e pães",52,1.2,11.9,0,1.3,"1 média=140","",""],
+ ["Batata-doce cozida","Cereais e pães",77,0.6,18.4,0.1,2.2,"1 média=150","","Clássica do pré-treino: energia que dura."],
+ ["Mandioca cozida","Cereais e pães",125,0.6,30.1,0.3,1.6,"1 pedaço=100","",""],
+ ["Milho verde (lata)","Cereais e pães",98,3.2,17.1,2.4,4.6,"1 colher de sopa=20","u",""],
+ ["Pipoca (no óleo)","Cereais e pães",448,9.9,70.3,15.9,14.3,"1 xícara=12","",""],
+ ["Biscoito cream cracker","Cereais e pães",432,10.1,68.7,14.4,2.5,"1 unidade=6","u",""],
+ ["Biscoito recheado","Cereais e pães",472,6.4,70.5,19.6,3,"1 unidade=15","au","Açúcar e gordura juntos: só de vez em quando."],
+ ["Cereal de milho açucarado","Cereais e pães",380,4.7,88.8,0.7,2,"1 xícara=30","au*",""],
+ ["Barra de cereal","Cereais e pães",380,5,72,8,4,"1 unidade=25","au*",""],
+ ["Pão de queijo","Cereais e pães",363,5.1,34.2,24.6,0.6,"1 unidade=25","",""],
+ ["Chia","Cereais e pães",486,16.5,42.1,30.7,34.4,"1 colher de sopa=12","*","Muita fibra: comece com pouco e beba água."],
+ ["Linhaça","Cereais e pães",495,14.1,43.3,32.3,33.5,"1 colher de sopa=10","","Fibra e gordura boa. Moída aproveita melhor."],
+ ["Feijão carioca cozido","Leguminosas",76,4.8,13.6,0.5,8.5,"1 concha=100","","Proteína, ferro e fibra. Com arroz, a proteína fica completa."],
+ ["Feijão preto cozido","Leguminosas",77,4.5,14,0.5,8.4,"1 concha=100","",""],
+ ["Lentilha cozida","Leguminosas",93,6.3,16.3,0.5,7.9,"1 concha=100","",""],
+ ["Grão-de-bico cozido","Leguminosas",164,8.9,27.4,2.6,7.6,"1 colher de sopa=20;1 xícara=160","*",""],
+ ["Ervilha (lata)","Leguminosas",74,4.6,13.4,0.4,5.1,"1 colher de sopa=20","u",""],
+ ["Amendoim torrado","Leguminosas",606,22.5,18.7,54,7.8,"1 punhado=30","","Gordura boa e proteína, mas muito calórico."],
+ ["Pasta de amendoim","Leguminosas",588,25,20,50,6,"1 colher de sopa=15","*","Uma colher tem quase 90 kcal: use medindo."],
+ ["Ovo cozido","Carnes e ovos",146,13.3,0.6,9.5,0,"1 unidade=50","","Proteína completa e barata. Ótimo no café e no pós-treino."],
+ ["Ovo frito","Carnes e ovos",240,15.6,1.2,18.6,0,"1 unidade=50","",""],
+ ["Clara de ovo","Carnes e ovos",59,13.4,0,0.1,0,"1 clara=33","","Só proteína."],
+ ["Peito de frango grelhado","Carnes e ovos",159,32,0,2.5,0,"1 filé=100","","Muita proteína e pouca gordura: base do pós-treino."],
+ ["Coxa de frango sem pele","Carnes e ovos",167,26.9,0,5.8,0,"1 coxa=60","",""],
+ ["Patinho moído refogado","Carnes e ovos",212,35.9,0,6.7,0,"1 colher de sopa=25","",""],
+ ["Alcatra grelhada","Carnes e ovos",241,31.9,0,11.6,0,"1 bife=100","","Proteína e ferro."],
+ ["Contrafilé grelhado","Carnes e ovos",278,32.4,0,15.5,0,"1 bife=100","",""],
+ ["Fígado bovino grelhado","Carnes e ovos",225,29.9,4.2,9,0,"1 bife=100","","Muito ferro."],
+ ["Lombo de porco assado","Carnes e ovos",210,35.7,0,6.4,0,"1 fatia=80","",""],
+ ["Linguiça de porco frita","Carnes e ovos",280,20.5,0,21.3,0,"1 gomo=60","u","Gordurosa e salgada."],
+ ["Salsicha","Carnes e ovos",257,12,3,22,0,"1 unidade=50","u*","Ultraprocessado e salgado: de vez em quando."],
+ ["Presunto","Carnes e ovos",94,14.3,2.1,2.7,0,"1 fatia=15","u",""],
+ ["Filé de tilápia grelhado","Carnes e ovos",128,26.2,0,2.7,0,"1 filé=120","*","Proteína leve."],
+ ["Salmão grelhado","Carnes e ovos",229,26.1,0,13,0,"1 filé=120","","Gordura boa (ômega-3)."],
+ ["Sardinha em lata (óleo)","Carnes e ovos",285,15.9,0,24,0,"1 lata escorrida=84","u","Barata e rica em ômega-3."],
+ ["Atum em lata (óleo, escorrido)","Carnes e ovos",166,26.2,0,6,0,"1 lata escorrida=120","u",""],
+ ["Camarão cozido","Carnes e ovos",90,19,0,1,0,"1 xícara=100","*",""],
+ ["Hambúrguer bovino frito","Carnes e ovos",258,20,4,17,0,"1 unidade=56","u*",""],
+ ["Leite integral","Leite e derivados",61,2.9,4.3,3.2,0,"1 copo=200","l","Proteína e cálcio. Ótimo na vitamina."],
+ ["Leite desnatado","Leite e derivados",35,3.4,4.9,0.1,0,"1 copo=200","l*",""],
+ ["Leite em pó integral","Leite e derivados",497,25.4,39.2,26.9,0,"1 colher de sopa=16","",""],
+ ["Iogurte natural integral","Leite e derivados",51,4.1,1.9,3,0,"1 pote=170","",""],
+ ["Iogurte natural desnatado","Leite e derivados",41,3.8,5.8,0.3,0,"1 pote=170","",""],
+ ["Iogurte sabor fruta","Leite e derivados",70,2.7,9.7,2.3,0,"1 pote=100","a",""],
+ ["Queijo muçarela","Leite e derivados",330,22.6,3,25.2,0,"1 fatia=20","",""],
+ ["Queijo minas frescal","Leite e derivados",264,17.4,3.2,20.2,0,"1 fatia=30","",""],
+ ["Queijo prato","Leite e derivados",360,22.7,1.9,29.1,0,"1 fatia=20","",""],
+ ["Requeijão cremoso","Leite e derivados",257,9.6,2.4,23.4,0,"1 colher de sopa=30","u",""],
+ ["Ricota","Leite e derivados",140,12.6,3.8,8.1,0,"1 colher de sopa=25","","Queijo mais leve, com boa proteína."],
+ ["Creme de leite","Leite e derivados",221,1.5,4.5,22.5,0,"1 colher de sopa=15","u",""],
+ ["Leite condensado","Leite e derivados",313,7.7,57,6.7,0,"1 colher de sopa=20","au",""],
+ ["Whey protein","Leite e derivados",400,80,10,6.7,0,"1 scoop=30","*","Prático pra bater a proteína do dia. Não é obrigatório: comida resolve."],
+ ["Manteiga","Gorduras e castanhas",726,0.4,0.1,82.4,0,"1 colher de chá=5","",""],
+ ["Margarina","Gorduras e castanhas",596,0,0,67.4,0,"1 colher de chá=5","u",""],
+ ["Azeite de oliva","Gorduras e castanhas",884,0,0,100,0,"1 colher de sopa=12;1 colher de chá=4","","Gordura boa, mas é a coisa mais calórica da cozinha."],
+ ["Óleo de soja","Gorduras e castanhas",884,0,0,100,0,"1 colher de sopa=12","",""],
+ ["Castanha-do-pará","Gorduras e castanhas",643,14.5,15.1,63.5,7.9,"1 unidade=4","","Selênio: 1 a 2 por dia já bastam."],
+ ["Castanha de caju","Gorduras e castanhas",570,18.5,29.1,46.3,3.7,"1 punhado=25","",""],
+ ["Nozes","Gorduras e castanhas",620,14,18,59,7.2,"1 unidade=5","",""],
+ ["Amêndoas","Gorduras e castanhas",581,18.6,29.5,47.3,11.6,"10 unidades=12","",""],
+ ["Mel","Doces e açúcares",309,0,84,0,0,"1 colher de sopa=20;1 colher de chá=7","a","Energia rápida antes do treino, mas é açúcar: uma colher já basta."],
+ ["Açúcar refinado","Doces e açúcares",387,0.3,99.5,0,0,"1 colher de chá=5;1 colher de sopa=12","a",""],
+ ["Açúcar mascavo","Doces e açúcares",369,0.8,94.5,0.1,0,"1 colher de chá=5","a","Quase igual ao açúcar comum em calorias."],
+ ["Achocolatado em pó","Doces e açúcares",401,4.2,91.2,2.2,3.9,"1 colher de sopa=10","au",""],
+ ["Chocolate ao leite","Doces e açúcares",540,7.2,59.6,30.3,2.2,"1 quadradinho=5;1 barra pequena=25","au",""],
+ ["Chocolate meio amargo","Doces e açúcares",475,4.9,62.4,29.9,4.9,"1 quadradinho=5","a",""],
+ ["Doce de leite","Doces e açúcares",306,5.5,59.5,6,0,"1 colher de sopa=20","a",""],
+ ["Goiabada","Doces e açúcares",269,0.4,74.5,0.1,3.7,"1 fatia=40","a",""],
+ ["Rapadura","Doces e açúcares",352,1,90.8,0.1,0,"1 pedaço=25","a",""],
+ ["Café sem açúcar","Bebidas",9,0.7,1.5,0.1,0,"1 xícara=50","l","Pode melhorar o rendimento se tomado antes do treino. Evite à noite."],
+ ["Suco de laranja natural","Bebidas",33,0.7,7.6,0.1,0,"1 copo=200","l",""],
+ ["Água de coco","Bebidas",22,0,5.3,0,0,"1 copo=200","l","Hidrata e repõe potássio."],
+ ["Refrigerante cola","Bebidas",42,0,10.6,0,0,"1 lata=350","alu","Uma lata tem cerca de 7 colheres de chá de açúcar."],
+ ["Isotônico","Bebidas",24,0,6,0,0,"1 garrafa=500","alu*","Só faz diferença em treino longo e suado; no dia a dia, água."],
+ ["Energético","Bebidas",45,0,11,0,0,"1 lata=250","alu*","Açúcar e cafeína. Não misture com álcool."],
+ ["Cerveja","Bebidas",41,0.3,3.3,0,0,"1 lata=350","l*","Álcool atrapalha a recuperação muscular e o sono."],
+ ["Alface","Verduras e legumes",11,1.4,1.7,0.2,1.8,"1 folha=10","",""],
+ ["Tomate","Verduras e legumes",15,1.1,3.1,0.2,1.2,"1 unidade=100","",""],
+ ["Cenoura","Verduras e legumes",34,1.3,7.7,0.2,3.2,"1 média=80","",""],
+ ["Brócolis cozido","Verduras e legumes",25,2.1,4.4,0.5,3.4,"1 xícara=90","","Fibra e vitaminas com poucas calorias."],
+ ["Couve refogada","Verduras e legumes",90,1.7,8.7,6.6,5.7,"1 colher de sopa=20","",""],
+ ["Espinafre refogado","Verduras e legumes",67,2.7,4.2,5.4,2.5,"1 colher de sopa=25","",""],
+ ["Abobrinha cozida","Verduras e legumes",15,1.1,3,0.2,1.6,"1 xícara=100","",""],
+ ["Abóbora cozida","Verduras e legumes",48,1.4,10.8,0.7,2.5,"1 xícara=100","",""],
+ ["Beterraba cozida","Verduras e legumes",32,1.3,7.2,0.1,1.9,"1 colher de sopa=20","",""],
+ ["Pepino","Verduras e legumes",10,0.9,2,0,1.1,"1/2 unidade=100","",""],
+ ["Cebola","Verduras e legumes",39,1.7,8.9,0.1,2.2,"1 média=70","",""],
+ ["Batata frita","Lanches",267,5,35.6,13.1,8.1,"1 porção média=100","",""],
+ ["Pizza de muçarela","Lanches",260,11,30,11,1.8,"1 fatia=110","u*",""],
+ ["Macarrão instantâneo","Lanches",447,9.4,58.8,18.8,2.4,"1 pacote=85","u*","Muito sódio, principalmente no tempero."],
+ ["Coxinha","Lanches",290,9,30,15,1.5,"1 unidade média=80","u*","Frita: muita gordura."]
+];
+const RKEYC="caminho-lutador-receitas",AKEYC="caminho-lutador-alimentos";
+const PRONTAS=[
+ {n:"Vitamina pré-treino",i:[["Banana nanica",1,"1 média"],["Aveia em flocos",3,"1 colher de sopa"],["Mel",1,"1 colher de sopa"],["Leite integral",1,"1 copo"]]},
+ {n:"Prato pós-treino",i:[["Arroz branco cozido",1,"1 escumadeira"],["Feijão carioca cozido",1,"1 concha"],["Peito de frango grelhado",1,"1 filé"],["Alface",3,"1 folha"],["Tomate",0.5,"1 unidade"]]},
+ {n:"Café da manhã de lutador",i:[["Pão francês",1,"1 unidade"],["Ovo cozido",2,"1 unidade"],["Banana prata",1,"1 média"],["Café sem açúcar",1,"1 xícara"]]},
+ {n:"Lanche rápido",i:[["Iogurte natural integral",1,"1 pote"],["Aveia em flocos",2,"1 colher de sopa"],["Morango",5,"1 unidade"]]},
+ {n:"Tapioca de frango",i:[["Goma de tapioca",1,"1 tapioca média"],["Peito de frango grelhado",50,"g"],["Queijo muçarela",1,"1 fatia"]]}
+];
+let CZ_ITENS=[],CZ_CAT="Todos",CZ_Q="",CZ_SEL=null,CZ_DEL=null;
+function czAlims(){let extra=[];try{extra=JSON.parse(localStorage.getItem(AKEYC)||"[]")}catch(e){}
+ return ALIM.map(a=>({n:a[0],cat:a[1],k:a[2],p:a[3],c:a[4],g:a[5],f:a[6],m:a[7]?a[7].split(";").map(x=>{const[l,v]=x.split("=");return[l,+v]}):[],t:a[8]||"",d:a[9]||""}))
+  .concat(extra.map(e=>Object.assign({cat:"Meus alimentos",t:"",d:"Alimento que você cadastrou."},e)))}
+function czFind(n){return czAlims().find(a=>a.n===n)}
+function czRec(){try{return JSON.parse(localStorage.getItem(RKEYC)||"[]")}catch(e){return[]}}
+const czEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const czN=(x,d)=>{const v=Math.round(x*Math.pow(10,d||0))/Math.pow(10,d||0);return String(v).replace(".",",")};
+function czGramas(it){const a=czFind(it.n);if(!a)return 0;if(it.u==="g")return it.q;const m=a.m.find(x=>x[0]===it.u);return m?it.q*m[1]:it.q}
+function czTot(){const T={k:0,p:0,c:0,g:0,f:0};CZ_ITENS.forEach(it=>{const a=czFind(it.n);if(!a)return;const r=czGramas(it)/100;["k","p","c","g","f"].forEach(x=>T[x]+=a[x]*r)});return T}
+function czAnalise(T){const out=[];if(!CZ_ITENS.length)return out;
+ const kp=T.p*4,kc=T.c*4,kg=T.g*9,kt=kp+kc+kg||1,pc=kc/kt,pg=kg/kt,pp=kp/kt;
+ const als=CZ_ITENS.map(i=>czFind(i.n)).filter(Boolean);
+ if(pc>=0.6&&pg<0.25&&T.f<8)out.push(["✅","Energia rápida: boa pra comer de 30 a 60 min antes do treino."]);
+ else if(pc>=0.55&&pg<0.25)out.push(["✅","Energia que dura: boa 1 a 2 h antes do treino."]);
+ if(T.p>=20)out.push(["💪",`Boa proteína (${czN(T.p)} g): ótimo depois do treino, ajuda a recuperar os músculos.`]);
+ else if(T.p<10&&T.k>150)out.push(["⚠️","Pouca proteína: pra depois do treino, junte leite, iogurte, ovo, frango ou whey."]);
+ if(pg>=0.4)out.push(["🐢","Bastante gordura: a digestão fica mais lenta. Perto do treino pode pesar; deixe 2 a 3 h."]);
+ if(T.f>=8)out.push(["🌾",`Rica em fibra (${czN(T.f)} g): dá saciedade, mas logo antes do treino pode pesar no estômago.`]);
+ if(pp>=0.2&&pp<=0.4&&pc>=0.35&&pc<=0.6&&pg<0.35)out.push(["🍽","Refeição equilibrada entre proteína, carboidrato e gordura."]);
+ const ac=als.filter(a=>a.t.includes("a")).map(a=>a.n);if(ac.length)out.push(["🍯",`${ac.join(", ")}: açúcar. Em pouca quantidade é energia rápida; no dia a dia, com moderação.`]);
+ const up=als.filter(a=>a.t.includes("u")&&!a.t.includes("a")).map(a=>a.n);if(up.length)out.push(["🏭",`${up.join(", ")}: industrializado. Tudo bem de vez em quando, mas não como base da alimentação.`]);
+ return out}
+function czHTML(){
+ const als=czAlims(),cats=["Todos",...new Set(als.map(a=>a.cat))],q=CZ_Q.toLowerCase();
+ const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const lista=als.filter(a=>(CZ_CAT==="Todos"||a.cat===CZ_CAT)&&(!q||norm(a.n).includes(norm(q))));
+ const T=czTot(),kt=(T.p*4+T.c*4+T.g*9)||1,pct=x=>Math.round(x/kt*100);
+ let h=`<h2>🍌 Cozinha</h2><p class="desc">Monte uma combinação (vitamina, prato, lanche) e veja calorias, proteína, carboidrato, gordura e fibra, e se ela ajuda antes ou depois do treino.</p>`;
+ h+=`<div class="czbox"><h3>🥣 Sua combinação ${CZ_ITENS.length?`<button class="gx" id="czLimpa">limpar</button>`:""}</h3>`;
+ if(!CZ_ITENS.length)h+=`<p class="desc" style="margin:0">Toque num alimento da lista abaixo pra adicionar, ou comece por uma combinação pronta:</p><div class="chips" style="margin-top:8px">${PRONTAS.map((r,i)=>`<button class="chip" data-czp="${i}">${czEsc(r.n)}</button>`).join("")}</div>`;
+ CZ_ITENS.forEach((it,i)=>{const a=czFind(it.n);if(!a)return;const g=czGramas(it);
+  h+=`<div class="czit"><div class="czn"><b>${czEsc(it.n)}</b><small>${czN(g)} ${a.t.includes("l")?"ml":"g"} · ${czN(a.k*g/100)} kcal</small></div>
+  <input class="czq" type="number" min="0" step="0.5" inputmode="decimal" value="${it.q}" data-czq="${i}" aria-label="Quantidade">
+  <select class="czu" data-czu="${i}">${a.m.map(m=>`<option ${it.u===m[0]?"selected":""} value="${czEsc(m[0])}">× ${czEsc(m[0])} (${m[1]} ${a.t.includes("l")?"ml":"g"})</option>`).join("")}<option value="g" ${it.u==="g"?"selected":""}>${a.t.includes("l")?"ml":"gramas"}</option></select>
+  <button class="gx" data-czx="${i}" aria-label="Tirar">✕</button></div>`});
+ if(CZ_ITENS.length){
+  h+=`<div class="cztot"><div class="czk">${czN(T.k)} <small>kcal</small></div>
+   <div class="czm"><span>Proteína <b>${czN(T.p,1)} g</b></span><span>Carboidrato <b>${czN(T.c,1)} g</b></span><span>Gordura <b>${czN(T.g,1)} g</b></span><span>Fibra <b>${czN(T.f,1)} g</b></span></div>
+   <div class="czbar"><i style="width:${pct(T.p*4)}%;background:#6fbf73" title="Proteína"></i><i style="width:${pct(T.c*4)}%;background:#d9a441" title="Carboidrato"></i><i style="width:${pct(T.g*9)}%;background:#d0614f" title="Gordura"></i></div>
+   <div class="czleg"><span style="color:#6fbf73">■ proteína ${pct(T.p*4)}%</span> <span style="color:#d9a441">■ carboidrato ${pct(T.c*4)}%</span> <span style="color:#d0614f">■ gordura ${pct(T.g*9)}%</span> <small>(das calorias)</small></div></div>`;
+  const an=czAnalise(T);if(an.length)h+=`<div class="czan">${an.map(x=>`<p>${x[0]} ${czEsc(x[1])}</p>`).join("")}</div>`;
+  const dicas=[...new Set(CZ_ITENS.map(i=>czFind(i.n)).filter(a=>a&&a.d&&a.cat!=="Meus alimentos").map(a=>`<p><b>${czEsc(a.n)}:</b> ${czEsc(a.d)}</p>`))];
+  if(dicas.length)h+=`<details><summary>O que cada alimento traz</summary>${dicas.join("")}</details>`;
+  h+=`<div class="grow" style="margin-top:10px"><input class="gin" id="czNome" maxlength="40" placeholder="Nome (ex.: Vitamina pré-treino)"><button class="gb" id="czSalva">💾 Salvar receita</button></div>`;
+ }
+ h+=`</div>`;
+ const rec=czRec();
+ if(rec.length){h+=`<div class="czbox"><h3>📒 Minhas receitas</h3>`;
+  rec.forEach((r,i)=>{h+=`<div class="czit"><div class="czn"><b>${czEsc(r.n)}</b><small>${czN(r.k||0)} kcal · ${r.i.length} itens</small></div><button class="gb sec" data-czr="${i}">Abrir</button><button class="gx" data-czd="${i}">${CZ_DEL===i?"certeza?":"apagar"}</button></div>`});h+=`</div>`}
+ h+=`<div class="czbox"><h3>🔎 Alimentos</h3><input class="gin" id="czBusca" placeholder="Buscar (ex.: banana, aveia, frango)" value="${czEsc(CZ_Q)}" autocomplete="off" style="width:100%">
+  <div class="chips" style="margin-top:8px">${cats.map(c=>`<button class="chip ${c===CZ_CAT?"on":""}" data-czc="${czEsc(c)}">${czEsc(c)}</button>`).join("")}</div><div class="czlist">`;
+ lista.forEach(a=>{const sel=CZ_SEL===a.n;
+  h+=`<div class="czal ${sel?"on":""}"><button class="czalb" data-czs="${czEsc(a.n)}"><b>${czEsc(a.n)}</b><small>${czN(a.k)} kcal em 100 ${a.t.includes("l")?"ml":"g"}${a.m[0]?` · ${czEsc(a.m[0][0])} = ${czN(a.k*a.m[0][1]/100)} kcal`:""}</small></button><button class="gb" data-cza="${czEsc(a.n)}">+</button></div>`;
+  if(sel)h+=`<div class="czdet">Em 100 ${a.t.includes("l")?"ml":"g"}: <b>${czN(a.k)} kcal</b> · proteína ${czN(a.p,1)} g · carboidrato ${czN(a.c,1)} g · gordura ${czN(a.g,1)} g · fibra ${czN(a.f,1)} g${a.d?`<br>${czEsc(a.d)}`:""}</div>`});
+ if(!lista.length)h+=`<p class="desc">Nada encontrado. Você pode cadastrar o alimento abaixo, com os dados do rótulo.</p>`;
+ h+=`</div></div>`;
+ h+=`<details class="czbox"><summary>➕ Cadastrar alimento (dados do rótulo)</summary><div class="czform">
+  <input class="gin" id="cfN" placeholder="Nome (ex.: Whey da marca X)"><label>Porção (g ou ml) <input class="gin" id="cfP" type="number" inputmode="decimal" value="30"></label>
+  <label>Calorias <input class="gin" id="cfK" type="number" inputmode="decimal"></label><label>Proteína (g) <input class="gin" id="cfPr" type="number" inputmode="decimal"></label>
+  <label>Carboidrato (g) <input class="gin" id="cfC" type="number" inputmode="decimal"></label><label>Gordura (g) <input class="gin" id="cfG" type="number" inputmode="decimal"></label>
+  <label>Fibra (g) <input class="gin" id="cfF" type="number" inputmode="decimal" value="0"></label><button class="gb" id="cfOk">Cadastrar</button></div></details>`;
+ h+=`<p class="hint" style="margin-top:10px">Valores aproximados da Tabela TACO (Unicamp); alguns itens vêm de médias de rótulos ou da tabela americana USDA. O tamanho real de cada fruta, colher ou porção muda o resultado. As dicas são gerais: quem tem alguma condição de saúde (diabetes, alergia, pressão alta etc.) deve seguir a orientação de um nutricionista ou médico.</p>`;
+ return h}
+function czMount(v){
+ const on=(s,f)=>v.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
+ const add=(n,q,u)=>{const a=czFind(n);if(!a)return;CZ_ITENS.push({n,q:q||1,u:u||(a.m[0]?a.m[0][0]:"g")});if(!a.m[0]&&!u)CZ_ITENS[CZ_ITENS.length-1].q=100};
+ on("[data-cza]",b=>{add(b.dataset.cza);render();toast("+ "+b.dataset.cza)});
+ on("[data-czs]",b=>{CZ_SEL=CZ_SEL===b.dataset.czs?null:b.dataset.czs;render()});
+ on("[data-czc]",b=>{CZ_CAT=b.dataset.czc;render()});
+ on("[data-czx]",b=>{CZ_ITENS.splice(+b.dataset.czx,1);render()});
+ on("[data-czp]",b=>{CZ_ITENS=[];PRONTAS[+b.dataset.czp].i.forEach(x=>add(x[0],x[1],x[2]));render()});
+ on("#czLimpa",()=>{CZ_ITENS=[];render()});
+ v.querySelectorAll("[data-czq]").forEach(i=>i.onchange=()=>{CZ_ITENS[+i.dataset.czq].q=Math.max(0,parseFloat(String(i.value).replace(",","."))||0);render()});
+ v.querySelectorAll("[data-czu]").forEach(s=>s.onchange=()=>{const it=CZ_ITENS[+s.dataset.czu],g=czGramas(it);it.u=s.value;
+  if(s.value==="g")it.q=Math.round(g);else{const m=czFind(it.n).m.find(x=>x[0]===s.value);it.q=m?Math.max(0.5,Math.round(g/m[1]*2)/2):1}render()});
+ const busca=v.querySelector("#czBusca");if(busca){busca.oninput=()=>{CZ_Q=busca.value;const pos=busca.selectionStart;render();const nb=document.getElementById("czBusca");if(nb){nb.focus();try{nb.setSelectionRange(pos,pos)}catch(e){}}}}
+ on("#czSalva",()=>{const n=(v.querySelector("#czNome").value||"").trim()||"Minha combinação";const rec=czRec();rec.unshift({n,i:CZ_ITENS.map(x=>[x.n,x.q,x.u]),k:Math.round(czTot().k)});
+  try{localStorage.setItem(RKEYC,JSON.stringify(rec.slice(0,40)))}catch(e){}render();toast("📒 Receita salva")});
+ on("[data-czr]",b=>{const r=czRec()[+b.dataset.czr];if(!r)return;CZ_ITENS=[];r.i.forEach(x=>add(x[0],x[1],x[2]));render();window.scrollTo({top:0,behavior:"smooth"})});
+ on("[data-czd]",b=>{const i=+b.dataset.czd;if(CZ_DEL!==i){CZ_DEL=i;render();return}const rec=czRec();rec.splice(i,1);CZ_DEL=null;try{localStorage.setItem(RKEYC,JSON.stringify(rec))}catch(e){}render()});
+ on("#cfOk",()=>{const val=id=>parseFloat(String(v.querySelector(id).value).replace(",","."))||0;const n=(v.querySelector("#cfN").value||"").trim(),por=val("#cfP");
+  if(!n||!por){toast("Preencha o nome e a porção");return}const r=100/por;
+  let ex=[];try{ex=JSON.parse(localStorage.getItem(AKEYC)||"[]")}catch(e){}ex=ex.filter(e=>e.n!==n);
+  ex.push({n,k:val("#cfK")*r,p:val("#cfPr")*r,c:val("#cfC")*r,g:val("#cfG")*r,f:val("#cfF")*r,m:[["1 porção",por]]});
+  try{localStorage.setItem(AKEYC,JSON.stringify(ex))}catch(e){}CZ_CAT="Meus alimentos";render();toast("Alimento cadastrado")});
 }
 
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{
