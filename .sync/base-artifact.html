@@ -170,7 +170,7 @@
     <button data-tab="bosses">💀 Bosses</button>
     <button data-tab="ranks">🏅 Ranks</button>
     <button data-tab="exercicios">🏋️ Exercícios</button>
-    <button data-tab="cozinha">🍌 Cozinha</button>
+    <button data-tab="cozinha">🥗 Nutrição</button>
     <button data-tab="golpes">🥊 Golpes</button>
     <button data-tab="anatomia">🫀 Anatomia</button>
     <button data-tab="reacao">⚡ Reação</button>
@@ -1624,7 +1624,7 @@ function czHTML(){
  const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
  const lista=als.filter(a=>(CZ_CAT==="Todos"||a.cat===CZ_CAT)&&(!q||norm(a.n).includes(norm(q))));
  const T=czTot(),kt=(T.p*4+T.c*4+T.g*9)||1,pct=x=>Math.round(x/kt*100);
- let h=`<h2>🍌 Cozinha</h2><p class="desc">Monte uma combinação (vitamina, prato, lanche) e veja calorias, proteína, carboidrato, gordura e fibra, e se ela ajuda antes ou depois do treino.</p>`;
+ let h=`<h2>🥗 Nutrição</h2><p class="desc">Monte uma combinação (vitamina, prato, lanche) e veja calorias, proteína, carboidrato, gordura e fibra, e se ela ajuda antes ou depois do treino.</p>`;
  h+=`<div class="czbox"><h3>🥣 Sua combinação ${CZ_ITENS.length?`<button class="gx" id="czLimpa">limpar</button>`:""}</h3>`;
  if(!CZ_ITENS.length)h+=`<p class="desc" style="margin:0">Toque num alimento da lista abaixo pra adicionar, ou comece por uma combinação pronta:</p><div class="chips" style="margin-top:8px">${PRONTAS.map((r,i)=>`<button class="chip" data-czp="${i}">${czEsc(r.n)}</button>`).join("")}</div>`;
  CZ_ITENS.forEach((it,i)=>{const a=czFind(it.n);if(!a)return;const g=czGramas(it);
