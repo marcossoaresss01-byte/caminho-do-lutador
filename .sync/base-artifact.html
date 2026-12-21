@@ -151,6 +151,12 @@
   .gb{background:var(--panel2);border:1px solid var(--gold);color:var(--gold2);border-radius:6px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
   .gb.sec{border-color:var(--line);color:var(--muted)}
   .gx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:4px}
+  .nttx{width:100%;min-height:120px;resize:vertical;line-height:1.5;display:block}
+  .ntcard{border-top:1px solid var(--line);padding:10px 0}
+  .ntcard.pin{background:#d9a44112;border-radius:6px;padding:10px 8px}
+  .nthead{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.nthead b{font-weight:normal;color:var(--gold2);font-size:16px}
+  .nttxt{white-space:pre-wrap;font-size:14px;line-height:1.5;color:#cfc2ae;margin:6px 0}
+  .ntfoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}.ntfoot small{color:var(--muted);font-size:12px}
   .toast{position:fixed;bottom:22px;right:22px;background:var(--panel2);border:1px solid var(--gold);color:var(--gold2);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;font-size:15px}
   .toast.show{opacity:1}
   .bkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}.bkrow .reset{margin-top:0}
@@ -173,6 +179,7 @@
     <button data-tab="cozinha">🥗 Nutrição</button>
     <button data-tab="golpes">🥊 Golpes</button>
     <button data-tab="anatomia">🫀 Anatomia</button>
+    <button data-tab="notas">📝 Anotações</button>
     <button data-tab="reacao">⚡ Reação</button>
     <button data-tab="biotipo">🧬 Biotipo</button>
     <button data-tab="codex">📖 Códice</button>
@@ -1440,6 +1447,8 @@ function render(){
     h += renderAnatomia();
   } else if(tab==="cozinha"){
     h += czHTML();
+  } else if(tab==="notas"){
+    h += ntHTML();
   } else if(tab==="reacao"){
     h += renderReacao();
   } else if(tab==="biotipo"){
@@ -1498,6 +1507,7 @@ function render(){
   if(tab==="reacao") rxSetup(v);
   v.querySelectorAll("[data-gf]").forEach(b=> b.onclick=()=>{GF=b.dataset.gf;render()});
   if(tab==="cozinha") czMount(v);
+  if(tab==="notas") ntMount(v);
   v.querySelectorAll("[data-bio]").forEach(b=> b.onclick=()=>{MYBIO=b.dataset.bio;try{localStorage.setItem(BKEY,MYBIO)}catch(e){}render()});
   v.querySelectorAll("[data-lim]").forEach(b=> b.onclick=()=>{DAYLIM=+b.dataset.lim;try{localStorage.setItem(LIMKEY,DAYLIM)}catch(e){}render();toast("Limite: "+DAYLIM+" exercícios por dia")});
   v.querySelectorAll("[data-lv]").forEach(b=> b.onclick=()=>{LVMODE=b.dataset.lv;try{localStorage.setItem(LKEY,LVMODE)}catch(e){}render();toast("Nível: "+(LVMODE==="auto"?"automático pelo rank":LVN[+LVMODE]))});
@@ -1506,6 +1516,68 @@ function render(){
   v.querySelectorAll("[data-day]").forEach(b=> b.onclick=()=>{ selDay=+b.dataset.day; render(); });
 }
 
+
+// ---------- Anotações ----------
+const NKEY="caminho-lutador-notas";
+const NCATS=["Geral","Treino","Golpe","Marca","Luta assistida","Ideia"];
+const NICON={"Geral":"📝","Treino":"🏋️","Golpe":"🥊","Marca":"📈","Luta assistida":"📺","Ideia":"💡"};
+const NMODELOS={
+ "Golpe":"Golpe: \nEm que situação: \nPor que funcionou: \nO que o lutador queria com ele: ",
+ "Marca":"Teste: \nResultado de hoje: \nResultado anterior: \nComo me senti: ",
+ "Luta assistida":"Luta: \nPadrão que eu vi: \nPrimeiro sinal antes do golpe: \nO que vou treinar por causa disso: ",
+ "Treino":"Treino de hoje: \nO que foi bem: \nO que errei: \nPróximo passo: "
+};
+let NT_EDIT=null,NT_CAT="Todas",NT_Q="",NT_DEL=null,NT_NOVA="Geral",NT_RASC=null;
+function ntLer(){try{return JSON.parse(localStorage.getItem(NKEY)||"[]")}catch(e){return[]}}
+function ntGravar(l){try{localStorage.setItem(NKEY,JSON.stringify(l))}catch(e){toast("Não deu para salvar")}}
+const ntEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function ntData(ts){const d=new Date(ts);return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())}
+function ntHTML(){
+ const todas=ntLer(),ed=NT_EDIT!=null?todas.find(n=>n.id===NT_EDIT):null;
+ const cat=ed?ed.c:NT_NOVA,rasc=NT_RASC||{t:ed?ed.t:"",x:ed?ed.x:""};
+ let h=`<h2>📝 Anotações</h2><p class="desc">Seu caderno de lutador: golpes que você viu, marcas dos testes, o que deu certo ou errado no treino, ideias. No app, as anotações ficam salvas na sua conta junto com o progresso.</p>`;
+ h+=`<div class="czbox"><h3>${ed?"✏️ Editando anotação":"➕ Nova anotação"}</h3>
+  <div class="chips">${NCATS.map(c=>`<button class="chip ${c===cat?"on":""}" data-ntc="${ntEsc(c)}">${NICON[c]} ${ntEsc(c)}</button>`).join("")}</div>
+  <input class="gin" id="ntT" maxlength="80" placeholder="Título (opcional)" value="${ntEsc(rasc.t)}" style="width:100%;margin-bottom:8px">
+  <textarea class="gin nttx" id="ntX" placeholder="Escreva aqui…">${ntEsc(rasc.x)}</textarea>
+  <div class="grow" style="margin-top:8px"><button class="gb" id="ntSalva">💾 ${ed?"Salvar alterações":"Salvar anotação"}</button>
+  ${NMODELOS[cat]&&!ed?`<button class="gb sec" id="ntModelo">Usar modelo de ${ntEsc(cat.toLowerCase())}</button>`:""}
+  ${ed?`<button class="gb sec" id="ntCancela">Cancelar</button>`:""}</div></div>`;
+ const q=NT_Q.toLowerCase();
+ let lista=todas.filter(n=>(NT_CAT==="Todas"||n.c===NT_CAT)&&(!q||(n.t+" "+n.x).toLowerCase().includes(q)));
+ lista.sort((a,b)=>(b.p?1:0)-(a.p?1:0)||b.u-a.u);
+ h+=`<div class="czbox"><h3>📒 Suas anotações <small class="hint">(${todas.length})</small></h3>`;
+ if(todas.length){
+  h+=`<input class="gin" id="ntBusca" placeholder="Buscar nas anotações" value="${ntEsc(NT_Q)}" autocomplete="off" style="width:100%">
+  <div class="chips" style="margin-top:8px">${["Todas",...NCATS].map(c=>`<button class="chip ${c===NT_CAT?"on":""}" data-ntf="${ntEsc(c)}">${c==="Todas"?"":NICON[c]+" "}${ntEsc(c)}</button>`).join("")}</div>`;
+  lista.forEach(n=>{h+=`<div class="ntcard ${n.p?"pin":""}"><div class="nthead"><b>${n.p?"📌 ":""}${ntEsc(n.t||n.x.split("\n")[0].slice(0,60)||"Sem título")}</b>
+   <span class="tag">${NICON[n.c]||"📝"} ${ntEsc(n.c)}</span></div><div class="nttxt">${ntEsc(n.x)}</div>
+   <div class="ntfoot"><small>${ntData(n.d)}${n.u>n.d+60000?" · editada "+ntData(n.u):""}</small>
+   <span><button class="gx" data-ntp="${n.id}">${n.p?"desafixar":"fixar"}</button><button class="gx" data-nte="${n.id}">editar</button><button class="gx" data-ntd="${n.id}">${NT_DEL===n.id?"certeza?":"apagar"}</button></span></div></div>`});
+  if(!lista.length)h+=`<p class="desc" style="margin:10px 0 0">Nenhuma anotação encontrada.</p>`;
+ } else h+=`<p class="desc" style="margin:0">Nenhuma anotação ainda. Que tal começar pelo golpe que você estudou no domingo?</p>`;
+ h+=`</div>`;
+ return h}
+function ntMount(v){
+ const on=(sel,f)=>v.querySelectorAll(sel).forEach(b=>b.onclick=()=>f(b));
+ const guarda=()=>{const t=v.querySelector("#ntT"),x=v.querySelector("#ntX");if(t&&x)NT_RASC={t:t.value,x:x.value}};
+ on("[data-ntc]",b=>{guarda();if(NT_EDIT!=null){const l=ntLer(),n=l.find(n=>n.id===NT_EDIT);if(n){n.c=b.dataset.ntc;ntGravar(l)}}else NT_NOVA=b.dataset.ntc;render()});
+ on("#ntModelo",()=>{guarda();const m=NMODELOS[NT_NOVA];NT_RASC.x=NT_RASC.x?NT_RASC.x+"\n\n"+m:m;render();const x=document.getElementById("ntX");if(x){x.focus();x.setSelectionRange(x.value.indexOf(":")+2,x.value.indexOf(":")+2)}});
+ on("#ntSalva",()=>{const t=v.querySelector("#ntT").value.trim(),x=v.querySelector("#ntX").value.replace(/\s+$/,"");
+  if(!t&&!x.trim()){toast("Escreva alguma coisa primeiro");return}
+  const l=ntLer(),agora=Date.now();
+  if(NT_EDIT!=null){const n=l.find(n=>n.id===NT_EDIT);if(n){n.t=t;n.x=x;n.u=agora}toast("✏️ Anotação atualizada")}
+  else{l.push({id:agora,t,x,c:NT_NOVA,d:agora,u:agora,p:false});toast("📝 Anotação salva")}
+  ntGravar(l);NT_EDIT=null;NT_RASC=null;render()});
+ on("#ntCancela",()=>{NT_EDIT=null;NT_RASC=null;render()});
+ on("[data-nte]",b=>{NT_EDIT=+b.dataset.nte;NT_RASC=null;render();window.scrollTo({top:0,behavior:"smooth"})});
+ on("[data-ntp]",b=>{const l=ntLer(),n=l.find(n=>n.id===+b.dataset.ntp);if(n){n.p=!n.p;ntGravar(l)}render()});
+ on("[data-ntd]",b=>{const id=+b.dataset.ntd;if(NT_DEL!==id){NT_DEL=id;render();return}
+  ntGravar(ntLer().filter(n=>n.id!==id));NT_DEL=null;if(NT_EDIT===id){NT_EDIT=null;NT_RASC=null}render();toast("Anotação apagada")});
+ on("[data-ntf]",b=>{guarda();NT_CAT=b.dataset.ntf;render()});
+ const bq=v.querySelector("#ntBusca");if(bq)bq.oninput=()=>{guarda();NT_Q=bq.value;const p=bq.selectionStart;render();const nb=document.getElementById("ntBusca");if(nb){nb.focus();try{nb.setSelectionRange(p,p)}catch(e){}}};
+ const x=v.querySelector("#ntX");if(x){const ajusta=()=>{x.style.height="auto";x.style.height=Math.max(120,x.scrollHeight)+"px"};x.oninput=ajusta;ajusta()}
+}
 
 // ---------- Nutrição: alimentos, calorias e combinações ----------
 // Valores por 100 g (ou 100 ml): kcal, proteína, carboidrato, gordura, fibra, sódio (mg), cálcio (mg), ferro (mg).
