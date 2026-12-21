@@ -189,6 +189,12 @@
   .gx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:4px}
   .gev{font-size:14px;padding:6px 0;border-top:1px solid var(--line);color:#cfc2ae}.gev:first-of-type{border-top:0}.gev b{color:var(--gold2);font-weight:normal}.gev small{color:var(--muted)}
   .gtog{display:flex;gap:6px;margin-bottom:6px}.gtog button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}.gtog button.on{border-color:var(--gold);color:var(--gold2)}
+  .novfundo{position:fixed;inset:0;background:#000b;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+  .novcard{background:var(--panel);border:2px solid var(--gold);border-radius:12px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:18px 20px;box-shadow:0 10px 40px #000c}
+  .novcard h2{margin-bottom:2px}.novcard .novdata{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .novcard h3{color:var(--gold2);font-size:16px;font-weight:normal;margin:12px 0 4px}
+  .novcard ul{padding-left:20px}.novcard li{font-size:14px;line-height:1.5;color:#cfc2ae;margin-bottom:4px}
+  .novcard .gb{width:100%;margin-top:14px;font-size:16px;padding:11px}
   #syncBox{margin:0 0 14px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);text-align:center}
   .gbtn{width:100%;background:var(--gold);color:#1a140f;border:0;border-radius:6px;padding:9px 8px;font:inherit;font-size:14px;font-weight:bold;cursor:pointer}
   .gbtn:disabled{opacity:.5}
@@ -335,7 +341,7 @@
     </div>
     </details>
     <section id="view"></section>
-    <div class="bkrow"><button class="reset" id="instBtn" hidden style="border-color:var(--gold);color:var(--gold2)">📲 Instalar app</button><button class="reset" id="bkSave">💾 Salvar backup</button><button class="reset" id="bkLoad">📂 Carregar backup</button><button class="reset" id="resetBtn">Zerar progresso</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+    <div class="bkrow"><button class="reset" id="instBtn" hidden style="border-color:var(--gold);color:var(--gold2)">📲 Instalar app</button><button class="reset" id="novBtn">📣 Novidades</button><button class="reset" id="bkSave">💾 Salvar backup</button><button class="reset" id="bkLoad">📂 Carregar backup</button><button class="reset" id="resetBtn">Zerar progresso</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
   </main>
 </div>
 <div class="toast" id="toast"></div>
@@ -2568,6 +2574,28 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
  window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;b.hidden=false});
  b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;b.hidden=true};
  window.addEventListener("appinstalled",()=>{b.hidden=true;toast("⚔ App instalado!")});})();
+
+// ---------- Novidades: avisa quando o app foi atualizado ----------
+(function(){
+ const VKEY="lutador-novidade-vista",esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let lista=null;
+ async function carregar(){try{const r=await fetch("novidades.json",{cache:"no-store"});if(!r.ok)return null;lista=await r.json();return lista}catch(e){return null}}
+ function abrir(itens,titulo){if(!itens||!itens.length)return;fechar();
+  const f=document.createElement("div");f.className="novfundo";f.id="novFundo";
+  f.innerHTML=`<div class="novcard" role="dialog" aria-modal="true" aria-label="Novidades"><h2>${esc(titulo)}</h2><div class="novdata">${itens.length>1?"Desde a última vez que você abriu":"Atualização de "+esc(itens[0].data)}</div>`+
+   itens.map(n=>`${itens.length>1?`<h3>${esc(n.data)} · ${esc(n.titulo)}</h3>`:`<h3>${esc(n.titulo)}</h3>`}<ul>${(n.itens||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`).join("")+
+   `<button class="gb" id="novOk">⚔ Bora treinar</button></div>`;
+  document.body.appendChild(f);
+  f.onclick=e=>{if(e.target===f)fechar()};document.getElementById("novOk").onclick=fechar}
+ function fechar(){const f=document.getElementById("novFundo");if(f)f.remove();if(lista&&lista[0])try{localStorage.setItem(VKEY,lista[0].id)}catch(e){}}
+ async function verificar(){const l=await carregar();if(!l||!l.length)return;let visto=null;try{visto=localStorage.getItem(VKEY)}catch(e){}
+  if(visto===l[0].id)return;
+  let novos=l;const i=l.findIndex(n=>n.id===visto);if(i>=0)novos=l.slice(0,i);
+  abrir(novos.slice(0,4),"🆕 O Caminho foi atualizado!")}
+ document.getElementById("novBtn").onclick=async()=>{const l=lista||await carregar();if(l&&l.length)abrir(l.slice(0,5),"📣 Novidades");else toast("Sem conexão para ver as novidades agora")};
+ window.addEventListener("load",()=>setTimeout(verificar,800));
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)verificar()});
+})();
 
 // ---------- Guilda: amigos, ranking e conquistas ----------
 window.Guild=(function(){

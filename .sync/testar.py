@@ -35,7 +35,8 @@ async def dev(br,uid,name,url="http://localhost:8766/"):
     await ctx.expose_function("dbSet",st)
     await ctx.expose_function("dbAll",lambda c: json.dumps({k.split('/')[1]:json.loads(v) for k,v in DB.items() if k.startswith(c+'/')}))
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.goto(url); await pg.wait_for_timeout(600)
+    await pg.goto(url); await pg.wait_for_timeout(1500)
+    if await pg.query_selector("#novOk"): await pg.click("#novOk")  # fecha o aviso de novidades
     return pg,errs
 async def gtext(pg): return (await pg.inner_text("#guildBox")).replace("\n"," | ")[:700]
 async def main():

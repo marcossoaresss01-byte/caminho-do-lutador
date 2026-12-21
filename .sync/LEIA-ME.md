@@ -7,3 +7,8 @@ Toda semana uma tarefa agendada:
    (aplica só a diferença no `index.html`, mantendo login, sincronização, Guilda e instalação);
 3. roda `python3 .sync/testar.py` e só envia para o GitHub se imprimir OK.
 O Netlify publica o app sozinho a cada envio.
+
+## Aviso de novidades
+Depois de enviar uma atualização, registre o que mudou para o usuário ver ao abrir o app:
+`python3 .sync/novidade.py "Título curto" "item 1" "item 2"` (português simples, com emoji no começo de cada item).
+O arquivo `novidades.json` guarda os avisos; o app mostra os que a pessoa ainda não viu.
