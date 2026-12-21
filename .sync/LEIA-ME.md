@@ -10,5 +10,5 @@ O Netlify publica o app sozinho a cada envio.
 
 ## Aviso de novidades
 Depois de enviar uma atualização, registre o que mudou para o usuário ver ao abrir o app:
-`python3 .sync/novidade.py "Título curto" "item 1" "item 2"` (português simples, com emoji no começo de cada item).
+`python3 .sync/novidade.py "Título curto" "item 1" "item 2"` (português simples, com emoji no começo de cada item). Fale do que mudou no app (exercícios, missões, bosses, golpes, abas); não cite vídeos nem números de vídeo (V49 etc.).
 O arquivo `novidades.json` guarda os avisos; o app mostra os que a pessoa ainda não viu.

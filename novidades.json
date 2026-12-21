@@ -1,10 +1,15 @@
 [
- {"id":"2026-12-21-1","data":"21/12/2026","titulo":"Muita coisa nova no Caminho","itens":[
-  "📣 Novo: este aviso de novidades. Sempre que o app for atualizado, ele aparece aqui. Dá para rever no botão 📣 Novidades, no fim da página.",
-  "🥊 Golpes: agora são 211, de 13 artes marciais (Kung fu, Aikidô, Sambo, Krav Magá, Luta olímpica e mais), com filtro por arte.",
-  "📐 Cruzado (180°), gancho (45°) e uppercut (90°) explicados no Códice, e o soco reto de trás agora se chama só Direto.",
-  "📝 Nova aba Anotações: seu caderno de golpes, marcas e treinos, salvo na sua conta.",
-  "🥗 Nova aba Nutrição com a Tabela TACO completa (608 alimentos), com calorias, proteína, cálcio, ferro e sódio.",
-  "🎬 Vídeos V49 a V55: parecer que treina há anos, forja dos ossos, ler o golpe, calistenia, os 5 tendões, ler o oponente e gancho x uppercut, com exercícios, missões e bosses novos."
- ]}
+ {
+  "id": "2026-12-21-1",
+  "data": "21/12/2026",
+  "titulo": "Muita coisa nova no Caminho",
+  "itens": [
+   "📣 Novo: este aviso de novidades. Sempre que o app for atualizado, ele aparece aqui. Dá para rever no botão 📣 Novidades, no fim da página.",
+   "🥊 Golpes: agora são 211, de 13 artes marciais (Kung fu, Aikidô, Sambo, Krav Magá, Luta olímpica e mais), com filtro por arte.",
+   "📐 Cruzado (180°), gancho (45°) e uppercut (90°) explicados no Códice, e o soco reto de trás agora se chama só Direto.",
+   "📝 Nova aba Anotações: seu caderno de golpes, marcas e treinos, salvo na sua conta.",
+   "🥗 Nova aba Nutrição com a Tabela TACO completa (608 alimentos), com calorias, proteína, cálcio, ferro e sódio.",
+   "🏋️ Exercícios, missões e bosses novos: guarda no espelho, achar a beirada, ler o ombro com parceiro, jab de pergunta, forja dos ossos, cadeirinha em 3 alturas e mais."
+  ]
+ }
 ]
